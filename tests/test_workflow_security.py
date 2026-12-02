@@ -33,7 +33,7 @@ def test_shared_qualification_uses_current_policy_snapshot() -> None:
         Path(__file__).parents[1] / ".github" / "workflows" / "qualify-library.yml"
     ).read_text(encoding="utf-8")
 
-    policy_snapshot = "2f917ef166a3ca00863fad281936944c59d2eeaf"
+    policy_snapshot = "ae488ae82b0aa18eb33d7ad7ac09a0f3f90ac3ca"
     refs = re.findall(r"^\s+ref: ([0-9a-f]{40})$", workflow, flags=re.MULTILINE)
 
     assert refs == [policy_snapshot, policy_snapshot, policy_snapshot]
