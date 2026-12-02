@@ -112,6 +112,6 @@ def test_live_calendar_wait_cannot_continue_after_its_review_deadline() -> None:
         "repository": "ml4t/live",
         "package_version": "0.2.0",
     }
-    validate_exception(config, **arguments, on_date=date(2026, 11, 26))
-    with pytest.raises(ValueError, match="expired on 2026-11-26"):
-        validate_exception(config, **arguments, on_date=date(2026, 11, 27))
+    validate_exception(config, **arguments, on_date=date(2026, 12, 31))
+    with pytest.raises(ValueError, match="expired on 2026-12-31"):
+        validate_exception(config, **arguments, on_date=date(2027, 1, 1))
