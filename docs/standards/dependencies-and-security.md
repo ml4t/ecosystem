@@ -15,8 +15,26 @@ Release qualification checks:
 
 Pull requests run dependency review and static security analysis with the repository's supported
 languages. The default branch and release candidate run a vulnerability scan of the resolved runtime
-and build dependencies. A release fails for an unapproved high or critical finding. Any temporary
-exception identifies the advisory, affected versions, mitigation, approver, and expiration date.
+and build dependencies. A release fails for an unapproved high or critical finding. Retain all
+independent release, artifact, source analysis and dependency review requirements.
+
+## Dependency audit decisions
+
+Report every finding, including permitted findings. Block new findings and any finding with a
+known fix, regardless of severity. A conflicting dependency constraint does not make an available
+patch unavailable. Existing findings without a fix also block unless a reviewed, time-limited
+exception matches the repository, dependency profile, package, version and advisory. Record the
+reviewer, mitigation, review date and exclusive UTC expiry. Review again within 30 days or on
+patch availability, whichever comes first. No automatic renewal.
+
+Compare strict, unfiltered scanner reports for the candidate and the trusted PR base commit
+(push predecessor for main) using the same export options, OS, Python and advisory source.
+Never execute code from the baseline to export its lock. Require complete, successful scanning
+and preserve both reports and the decision. Scanner or validation errors block the check. A
+clean candidate needs no exception. Pin the shared evaluator and register together by immutable
+commit. See decision 0021 in the ecosystem repository for reviewed scopes.
+
+## Workflow access
 
 Workflow permissions default to `contents: read` and are widened only on the job that needs them.
 Every third-party action and reusable workflow is pinned to a full commit SHA, with the release
