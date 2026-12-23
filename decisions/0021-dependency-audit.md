@@ -4,8 +4,10 @@ Reviewed December 23, 2026 by the ML4T development coordinator under maintainer 
 
 An unconditional scanner exit blocked updates that remove two Docutils advisories.
 Apply the [dependency policy](../docs/standards/dependencies-and-security.md) to CI.
-The exception register is reviewed in this repository and consumed at an immutable revision.
-The library PR cannot add an exemption by changing its own list.
+Compare optional findings against the same base profile. An unchanged optional finding
+remains visible without holding up unrelated PRs. A new finding blocks. Require independent
+default-install and build checks. The reviewed exception register for required dependencies is
+empty. Consume it and the evaluator together at an immutable revision.
 
 ## Initial review
 
@@ -22,5 +24,6 @@ packages listed below. Scope names identify separate dependency exports.
 untrusted text models. [Pillow](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affects
 integer ImageMath operations. Both advisories listed no fix at review. Use trusted models
 and repository-controlled images only in these workflows. Review changes to those input
-boundaries separately. Update immediately when a fix appears. The entries expire at
-00:00 UTC January 22, 2027. They grant no publication authority.
+boundaries separately. Update immediately when a fix appears. Separate default-install scans found no advisories in Engineer (16 packages),
+Diagnostic (35) or Backtest (15) on Linux Python 3.13. Neither advisory needs a default-install
+exception. Existing release qualification requirements continue to apply.

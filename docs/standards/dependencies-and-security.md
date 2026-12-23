@@ -20,12 +20,21 @@ independent release, artifact, source analysis and dependency review requirement
 
 ## Dependency audit decisions
 
-Report every finding, including permitted findings. Block new findings and any finding with a
+Run separate checks for the default installation and required build dependencies. Keep both
+blocking even when an optional export includes the same package. Report every finding. For
+these required dependencies, block new findings and any finding with a
 known fix, regardless of severity. A conflicting dependency constraint does not make an available
 patch unavailable. Existing findings without a fix also block unless a reviewed, time-limited
 exception matches the repository, dependency profile, package, version and advisory. Record the
 reviewer, mitigation, review date and exclusive UTC expiry. Review again within 30 days or on
 patch availability, whichever comes first. No automatic renewal.
+
+Scan optional extras and contributor environments separately. In ordinary CI, block findings
+introduced by the change, including a different vulnerable version. Report existing findings
+in these additional profiles without requiring an exception. A combined export must never
+replace the independent required checks. Classify a package by the resolved installation
+profile, including transitive dependencies. An optional package entering the default installation
+is a new required dependency.
 
 Compare strict, unfiltered scanner reports for the candidate and the trusted PR base commit
 (push predecessor for main) using the same export options, OS, Python and advisory source.
