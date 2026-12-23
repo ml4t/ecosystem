@@ -3,6 +3,11 @@ name: Shared library qualification
 on:
   workflow_call:
     inputs:
+      profile:
+        description: full, weekly, or native-release when the caller enforces full release tests
+        type: string
+        required: false
+        default: full
       import-package:
         description: Public Python import package
         required: true
@@ -38,9 +43,12 @@ jobs:
       ML4T_CANDIDATE_VERSION: ${{ inputs.candidate-version }}
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.12", "3.13", "3.14"]
+      matrix: >-
+        ${{ fromJSON(inputs.profile == 'weekly' &&
+        '{"os":["ubuntu-latest"],"python":["3.12","3.13","3.14"],"include":[{"os":"macos-latest","python":"3.14"},{"os":"windows-latest","python":"3.14"}]}' ||
+        inputs.profile == 'native-release' &&
+        '{"os":["ubuntu-latest"],"python":["3.12"]}' ||
+        '{"os":["ubuntu-latest","macos-latest","windows-latest"],"python":["3.12","3.13","3.14"]}') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -55,18 +63,39 @@ jobs:
         with:
           version: "0.10.9"
           enable-cache: true
-      - run: >-
+      - name: Check qualification profile
+        env:
+          PROFILE: ${{ inputs.profile }}
+        shell: bash
+        run: |
+          case "$PROFILE" in
+            full|weekly|native-release) ;;
+            *) exit 1 ;;
+          esac
+      - name: Verify candidate identity alongside caller-owned release matrix
+        if: inputs.profile == 'native-release'
+        run: |
+          uv run --project .ecosystem --python 3.12 python - <<'PYTHON'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, ".ecosystem/scripts")
+          from validate_exception import build_candidate_version
+          print(build_candidate_version(Path.cwd(), os.environ["ML4T_CANDIDATE_VERSION"]))
+          PYTHON
+      - if: inputs.profile != 'native-release'
+        run: >-
           uv run --project .ecosystem python .ecosystem/scripts/qualification.py
           --python ${{ matrix.python }} --import-package ${{ inputs.import-package }}
 
   prerelease:
+    if: inputs.profile == 'full' || (inputs.profile == 'weekly' && inputs.prerelease-exception == '')
     name: ${{ matrix.os }} / Python 3.15 prerelease
     env:
       ML4T_CANDIDATE_VERSION: ${{ inputs.candidate-version }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(inputs.profile == 'weekly' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0

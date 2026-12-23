@@ -14,17 +14,27 @@ A stable library release requires evidence for all applicable criteria:
 
 ## Pull-request and default-branch gates
 
-Every file named by `required_workflow_files` in `config/libraries.toml` exists. Pull requests and
-pushes to `main` run, at minimum:
+Keep the PR and default-branch decision workflow unconditional. Each repository requires a
+stable aggregate check. Run it with `always()` and check every direct dependency. Only an
+explicit classification can excuse an expected skip. A missing result, cancellation, failure,
+unexpected skip or failed classifier blocks merging. Compare the actual Git trees with rename
+detection off. Treat uncertain changes as code. Use a trusted revision of the classifier.
 
-- locked dependency installation with `uv`;
-- `ruff` lint and format checks;
-- `ty` type checking;
-- the repository's unit, integration, regression, and contract tests with its enforced coverage
-  threshold;
-- a strict documentation build;
-- source distribution and wheel builds followed by artifact metadata validation; and
-- the central supported and prerelease Python and operating-system qualification matrix.
+- Prose-only changes run documentation, rendering and link validation. Execute changed examples.
+- Ordinary code changes run Linux on the oldest and newest supported versions. Run lint,
+  formatting, typing, coverage, locked dependency checks, packaging and installation once where
+  portable. Keep the enforced coverage threshold. Add a representative Windows or macOS job
+  when platform behavior is affected, including native code, PDF lifecycle and hardware paths.
+- Schedule the supported Python range on Linux plus one Windows and one macOS configuration
+  weekly. Include relevant stress, compatibility and integration suites. Stagger schedules.
+- Keep full supported platform coverage for release candidates. Use the shared full workflow
+  or an equivalent full native release matrix with the shared candidate identity check. Require
+  both the native result and identity check before publication in the latter case.
+
+Install the replacement check in stages. Verify hosted results and negative controls, map old
+required contexts to new checks, preserve independent requirements and application identities,
+and verify protection after migration. Refresh open PRs missing the new check before merging.
+Do not use a workflow path filter on required decisions.
 
 Workflows cancel superseded branch runs without cancelling a release or production documentation
 deployment. Required checks retain stable names so branch protection cannot silently stop enforcing

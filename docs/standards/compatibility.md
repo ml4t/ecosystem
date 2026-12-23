@@ -3,7 +3,9 @@
 ML4T libraries support every stable CPython release from Python 3.12 through the latest stable
 version on Linux, macOS, and Windows.
 
-Each supported Python and operating-system combination must pass:
+For release qualification, each supported Python and operating-system combination must pass
+the applicable checks below. Run platform-independent checks once for the candidate. For
+PRs and scheduled checks follow [release qualification](release-qualification.md).
 
 1. dependency resolution and installation from the built wheel;
 2. public-package import;
@@ -39,7 +41,7 @@ The wait never removes the stable operating-system matrix.
 Hardware-specific capabilities such as CUDA require a separate matrix. Passing the general matrix
 does not establish hardware support.
 
-The shared matrix is a minimum, not a replacement for capability-specific tests. A library keeps
+The release matrix is a minimum, not a replacement for capability-specific tests. A library keeps
 its applicable provider, broker, licensed-framework, paper-trading, recovery, performance, and
 hardware checks. Secrets or unavailable hardware may move those checks to protected environments,
 but must not be replaced with mocks that only restate the implementation.
