@@ -35,9 +35,11 @@ def read_report(path: Path) -> dict[Finding, list[str]]:
         for advisory in dep["vulns"]:
             key = (name, version, _text(advisory["id"]))
             fixes = advisory["fix_versions"]
-            if key in results or not isinstance(fixes, list):
+            if not isinstance(fixes, list):
                 raise ValueError(f"{path}: ambiguous finding {key}")
-            results[key] = [_text(v) for v in fixes]
+            versions = sorted({_text(v) for v in fixes})
+            if results.setdefault(key, versions) != versions:
+                raise ValueError(f"{path}: ambiguous finding {key}")
     return results
 
 

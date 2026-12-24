@@ -96,3 +96,16 @@ def test_unchanged_fixable_finding_blocks_required_profile(tmp_path):
     candidate = scan(tmp_path / "pr", (DOCUTILS, ["0.23.1"]))
     assert audit.decide("specs/core", candidate, base, TODAY) == 1
     assert audit.decide("specs/contributor", candidate, base, TODAY) == 0
+
+
+def test_repeated_live_advisory_cannot_mask_remediation(tmp_path):
+    path = scan(tmp_path / "report", (("orjson", "3.11.9", "PYSEC-2026-4403"), []))
+    report = json.loads(path.read_bytes())
+    findings = report["dependencies"][-1]["vulns"]
+    findings.append(dict(findings[0]))
+    path.write_text(json.dumps(report))
+    assert audit.read_report(path) == {("orjson", "3.11.9", "PYSEC-2026-4403"): []}
+    findings[-1]["fix_versions"] = ["3.12.0"]
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="ambiguous"):
+        audit.read_report(path)
