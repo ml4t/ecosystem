@@ -64,5 +64,6 @@ Shared maintenance automation prepares triage and review recommendations for mai
 It records the revision inspected and distinguishes metadata inspection, diff inspection, and
 executed verification. Missing API or runner evidence is reported as missing evidence. Automated
 recommendations do not post comments or reviews, apply labels, approve runs, close items, merge,
-publish, or write to library branches. Code and documentation changes use the owning repository's
-pull-request process.
+publish, or write to library branches. This paragraph covers the advisory scripts of this repository;
+an agent to which a library is assigned acts as its maintainer, within the limits set for it. Code
+and documentation changes use the owning repository's pull-request process.
